@@ -181,25 +181,52 @@ export function NewTask({ on = "none", onId = null, people, label = "New task" }
   const s = useStore();
   const me = useMe()!;
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ title: "", ownerId: me.id, due: isoDate(addDays(clockNow(), 2)), priority: "Medium" as Task["priority"] });
+  const blank = () => ({ title: "", ownerId: me.id, due: isoDate(addDays(clockNow(), 2)), priority: "Medium" as Task["priority"] });
+  const [f, setF] = useState(blank);
+  const [error, setError] = useState<string | null>(null);
   const options = people ? s.users.filter((u) => people.includes(u.id) || u.id === me.id) : [me, ...reportsOf(s, me.id)];
+  const today = isoDate(clockNow());
+  const close = () => {
+    setOpen(false);
+    setError(null);
+  };
   const save = () => {
-    if (!f.due) return done({ ok: false, error: "Choose a due date" });
-    const r = attempt(() => s.createTask({ ...f, due: new Date(`${f.due}T17:00:00`).toISOString(), on, onId }));
-    if (done(r, "Task created")) {
-      setOpen(false);
-      setF({ ...f, title: "" });
-    }
+    const r = attempt(() => s.createTask({ ...f, due: f.due ? new Date(`${f.due}T17:00:00`).toISOString() : "", on, onId }));
+    if (!r.ok) return setError(r.error);
+    done(r, "Task created");
+    setF(blank());
+    close();
   };
   return (
     <>
       <Button size="sm" variant="secondary" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => setOpen(true)}>
         {label}
       </Button>
-      <Modal open={open} onClose={() => setOpen(false)} title="New task" size="sm" footer={<Button onClick={save}>Create task</Button>}>
-        <div className="space-y-4">
+      <Modal
+        open={open}
+        onClose={close}
+        title="New task"
+        size="sm"
+        footer={
+          <>
+            <Button variant="secondary" onClick={close}>
+              Cancel
+            </Button>
+            <Button onClick={save}>Create task</Button>
+          </>
+        }
+      >
+        <form
+          noValidate
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save();
+          }}
+        >
+          {error && <Callout tone="rose">{error}</Callout>}
           <Field label="Title" required>
-            {(id) => <Input id={id} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} maxLength={140} />}
+            {(id) => <Input id={id} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} maxLength={140} aria-invalid={error === "Enter a title"} />}
           </Field>
           <Field label="Owner">
             {(id) => (
@@ -213,7 +240,7 @@ export function NewTask({ on = "none", onId = null, people, label = "New task" }
             )}
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Due">{(id) => <Input id={id} type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} />}</Field>
+            <Field label="Due">{(id) => <Input id={id} type="date" min={today} value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} />}</Field>
             <Field label="Priority">
               {(id) => (
                 <Select id={id} value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value as Task["priority"] })}>
@@ -224,7 +251,7 @@ export function NewTask({ on = "none", onId = null, people, label = "New task" }
               )}
             </Field>
           </div>
-        </div>
+        </form>
       </Modal>
     </>
   );

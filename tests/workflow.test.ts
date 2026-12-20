@@ -300,6 +300,15 @@ test("pipelines, improvement plans, asset moves and maintenance", () => {
   st().setPlanItem(seller.id, item.id, true);
   assert.equal(st().reviews.find((r) => r.userId === seller.id)!.plan.at(-1)!.done, true);
 
+  // Tasks: a title and a date from today onwards; only records the person can see.
+  const sanjana = as("Sanjana Iyer");
+  fails(() => st().createTask({ title: " ", ownerId: sanjana.id, due: future(2), priority: "Low" }), /Enter a title/);
+  fails(() => st().createTask({ title: "Call back", ownerId: sanjana.id, due: isoDate(addDays(clockNow(), -3)), priority: "Low" }), /already passed/);
+  const hidden = st().leads.find((l) => l.ownerId && l.ownerId !== sanjana.id && l.dept === "MBK")!;
+  fails(() => st().createTask({ title: "Call back", ownerId: sanjana.id, due: future(2), priority: "Low", on: "lead", onId: hidden.id }), /access|permission|can't/i);
+  st().createTask({ title: "Call back", ownerId: sanjana.id, due: future(2), priority: "Low" });
+  assert.ok(st().tasks.some((x) => x.title === "Call back" && x.ownerId === sanjana.id));
+
   // Assets: an assigned laptop can't move offices; a free one can, and maintenance is recorded.
   as("Dev Chauhan");
   const held = st().assets.find((a) => a.status === "Assigned" && a.userId)!;

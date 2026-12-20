@@ -641,6 +641,10 @@ export const useStore = create<Store>()(
         createTask(t) {
           const u = authorize("tasks.view");
           if (!t.title.trim()) throw new Error("Enter a title");
+          if (!t.due || Number.isNaN(new Date(t.due).getTime())) throw new Error("Choose a due date");
+          if (t.source !== "Workflow" && isoDate(new Date(t.due)) < isoDate(clockNow())) throw new Error("The due date has already passed. Choose today or later");
+          if (t.on === "lead" && t.onId && !canSeeLead(u, find("leads", t.onId))) throw deny("this lead");
+          if (t.on === "opp" && t.onId && !canSeeOpp(u, find("opps", t.onId))) throw deny("this opportunity");
           if (t.ownerId !== u.id && !reportsOf(get(), u.id).some((x) => x.id === t.ownerId) && t.on !== "engagement") block("task", `${u.name} can only give tasks to themselves or their team`);
           const id = addTask({ title: t.title.trim(), ownerId: t.ownerId, due: t.due, priority: t.priority, on: t.on ?? "none", onId: t.onId ?? null, source: t.source ?? "Manual" });
           tell(t.ownerId, `New task: ${t.title.trim()}`, "/work");

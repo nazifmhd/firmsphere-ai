@@ -2,6 +2,7 @@
 
 import clsx from "clsx";
 import { forwardRef, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { createPortal } from "react-dom";
 import { create } from "zustand";
 import { AlertTriangle, CheckCircle2, Info, Loader2, Lock, X } from "lucide-react";
 import { clockNow, initials } from "@/lib/util";
@@ -259,6 +260,9 @@ export function Tabs<T extends string>({ value, onChange, items, className }: { 
 }
 
 /* ───────── Modal & drawer ───────── */
+/** Overlays render on the page body, so an animated or transformed parent can't move or clip them. */
+const toBody = (node: ReactNode) => (typeof document === "undefined" ? node : createPortal(node, document.body));
+
 export function Modal({ open, onClose, title, description, children, footer, size = "md" }: { open: boolean; onClose: () => void; title: ReactNode; description?: ReactNode; children: ReactNode; footer?: ReactNode; size?: "sm" | "md" | "lg" | "xl" }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -273,7 +277,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
     };
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  return toBody(
     <div className="fixed inset-0 z-[80] flex items-end justify-center p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true">
       <div className="animate-fade absolute inset-0 bg-[#1c2420]/45 backdrop-blur-[2px]" onClick={onClose} />
       <div ref={ref} className={cx("animate-rise relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-line bg-card shadow-pop sm:rounded-3xl", size === "sm" && "sm:max-w-md", size === "md" && "sm:max-w-xl", size === "lg" && "sm:max-w-3xl", size === "xl" && "sm:max-w-5xl")}>
@@ -301,7 +305,7 @@ export function Drawer({ open, onClose, title, children, width = "max-w-md" }: {
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  return toBody(
     <div className="fixed inset-0 z-[70]" role="dialog" aria-modal="true">
       <div className="animate-fade absolute inset-0 bg-[#1c2420]/35" onClick={onClose} />
       <aside className={cx("animate-slide-in absolute inset-y-0 right-0 flex w-full flex-col border-l border-line bg-card shadow-pop", width)}>
