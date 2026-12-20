@@ -1,0 +1,214 @@
+@import "tailwindcss" source("..");
+
+/* FirmSphere design tokens: ink-navy navigation, teal primary, cool neutral
+   pages. Public Sans for the interface, Source Serif for names and titles. */
+@theme {
+  --font-sans: var(--font-public), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-source), Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-paper: #f2f5f6;
+  --color-paper-2: #e6ebee;
+  --color-card: #ffffff;
+  --color-raised: #fafcfc;
+  --color-field: #ffffff;
+  --color-ink: #14202d;
+  --color-ink-2: #43525f;
+  --color-ink-3: #6b7a87;
+  --color-line: #d7dfe4;
+  --color-line-2: #e7ecef;
+  --color-nav: #0e1b2c;
+  --color-nav-2: #182a40;
+
+  --color-brand: var(--brand, #0f6e66);
+  --color-brand-600: color-mix(in oklab, var(--brand, #0f6e66) 82%, black);
+  --color-brand-ink: #ffffff;
+  --color-brand-soft: color-mix(in oklab, var(--brand, #0f6e66) 11%, white);
+  --color-brand-tint: color-mix(in oklab, var(--brand, #0f6e66) 4%, white);
+  --color-accent: var(--accent, #2f6fb0);
+  --color-accent-soft: color-mix(in oklab, var(--accent, #2f6fb0) 13%, white);
+  --color-accent-ink: #ffffff;
+
+  /* Status semantics */
+  --color-lime: #4d7c0f;
+  --color-lime-soft: #eef6dc;
+  --color-mint: #127a55;
+  --color-mint-soft: #dcf1e6;
+  --color-amber: #9a5b06;
+  --color-amber-soft: #fcefd4;
+  --color-rose: #b42336;
+  --color-rose-soft: #fbe3e5;
+  --color-violet: #5b46b0;
+  --color-violet-soft: #ece8fa;
+  --color-sky: #1d5f99;
+  --color-sky-soft: #e2eef9;
+  --color-slate: #55636f;
+  --color-slate-soft: #e9eef1;
+
+  --shadow-card: 0 1px 2px rgb(14 27 44 / 0.05), 0 8px 24px -16px rgb(14 27 44 / 0.22);
+  --shadow-pop: 0 24px 56px -20px rgb(14 27 44 / 0.38), 0 2px 6px rgb(14 27 44 / 0.06);
+  --shadow-lift: 0 14px 30px -14px color-mix(in oklab, var(--brand, #0f6e66) 55%, transparent);
+
+  --animate-rise: rise 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade: fade 200ms ease both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-slide-in: slide-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-slide-up: slide-up 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Dark surfaces (sidebar, hero overlays) keep text legible. */
+.on-dark {
+  color-scheme: dark;
+  --color-ink: #eef3f6;
+  --color-ink-2: #b7c4cf;
+  --color-ink-3: #8193a3;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-2: rgb(255 255 255 / 0.06);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes shimmer {
+  from { background-position: -400px 0; }
+  to { background-position: 400px 0; }
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-accent) 30%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* The canvas stays plain; hierarchy comes from type and rules, not washes. */
+.canvas-plain {
+  background: var(--color-paper);
+}
+
+.font-display {
+  letter-spacing: -0.012em;
+}
+
+.font-mono {
+  font-feature-settings: "zero" 1;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-paper-2) 0px, var(--color-raised) 120px, var(--color-paper-2) 240px);
+  background-size: 800px 100%;
+  animation: var(--animate-shimmer);
+  border-radius: 0.5rem;
+}
+
+.dot-live {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+.nav-scroll,
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.nav-scroll::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.dot-grid {
+  background-image: radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.prose-answer p + p {
+  margin-top: 0.55rem;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"],
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  header, aside, .no-print { display: none !important; }
+  body { background: white; color: black; }
+  main { padding: 0 !important; }
+}
+
+/* Grid children may shrink below their content width (long refs, truncated text). */
+.grid > * {
+  min-width: 0;
+}
+
+.select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7a87' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 14px;
+}
+
+@media print {
+  .print-only { display: block !important; }
+  .shadow-card { box-shadow: none !important; }
+}

@@ -1,0 +1,1 @@
+{ "name": "Veltrane Associates — FirmSphere", "short_name": "FirmSphere", "description": "Clients, matters, mandates and the people behind them.", "start_url": "/", "display": "standalone", "background_color": "#f3f5f6", "theme_color": "#0e1b2c", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }
